@@ -1,0 +1,37 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: blog
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+  datasource:
+    url: jdbc:postgresql://localhost:5432/db_blog
+    username: user
+    password: password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      transaction-isolation: 2
+  liquibase:
+    change-log: classpath:/db/master.xml
+    enabled: true
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+  web:
+    locale: ru_RU
+
+management:
+  endpoints.web.exposure.include: health,info,metrics,env,prometheus
+  endpoint.env.show-values: always
+  metrics.tags.application: ${spring.application.name}
+
+s3:
+  url: http://localhost:9000
+  access-key: access-key
+  secret-key: secret-key
+  bucket: default

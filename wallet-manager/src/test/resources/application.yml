@@ -1,0 +1,11 @@
+spring:
+  liquibase:
+    change-log: classpath:/db/master.xml
+    enabled: true
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+  web:
+    locale: ru_RU
+  jpa:
+    show-sql: true

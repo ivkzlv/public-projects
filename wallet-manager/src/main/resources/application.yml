@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: wallet-manager
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      transaction-isolation: 2
+      maximum-pool-size: 8
+  liquibase:
+    change-log: classpath:/db/master.xml
+    enabled: true
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+  web:
+    locale: ru_RU

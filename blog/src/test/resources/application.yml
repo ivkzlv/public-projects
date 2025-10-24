@@ -1,0 +1,19 @@
+spring:
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 1KB
+      max-request-size: 1KB
+  liquibase:
+    change-log: classpath:/db/master.xml
+    enabled: true
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+  web:
+    locale: ru_RU
+  jpa:
+    show-sql: true
+
+s3:
+  bucket: default

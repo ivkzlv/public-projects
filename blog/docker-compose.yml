@@ -1,0 +1,85 @@
+services:
+  pg-spring-blog:
+    image: postgres:14-alpine3.18
+    container_name: db-blog
+    environment:
+      POSTGRES_DB: "db_blog"
+      POSTGRES_USER: "user"
+      POSTGRES_PASSWORD: "password"
+      PGDATA: "/var/lib/postgresql/data/pgdata"
+      POSTGRES_INITDB_ARGS: '--encoding=UTF-8'
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready", "-d", "db_blog" ]
+      interval: 5s
+      timeout: 15s
+      retries: 3
+      start_period: 5s
+    volumes:
+      - db-blog:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  s3:
+    image: minio/minio
+    environment:
+      MINIO_ACCESS_KEY: access-key
+      MINIO_SECRET_KEY: secret-key
+    command: server /export
+    volumes:
+      - s3-data:/export
+      - s3-config:/root/.minio
+    ports:
+      - "9000:9000"
+
+  promtail:
+    image: grafana/promtail:latest
+    container_name: promtail
+    ports:
+      - "9080:9080"
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./src/main/resources/monitoring/promtail-config.yml:/etc/promtail/config.yml
+      - ./src/main/resources/monitoring/logs:/var/log/application
+    command: -config.file=/etc/promtail/config.yml
+    privileged: true
+
+  loki:
+    image: grafana/loki:latest
+    container_name: loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki-config.yml:/etc/loki/local-config.yml
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src/main/resources/monitoring/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+      - grafana-data:/var/lib/grafana  # Для сохранения настроек и дашбордов
+    environment:
+      - GF_SECURITY_ADMIN_USER=user     # Логин администратора
+      - GF_SECURITY_ADMIN_PASSWORD=password # Пароль администратора (в продакшене используйте secure пароль)
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./src/main/resources/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml  # Директория для конфига Prometheus
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    restart: unless-stopped
+
+volumes:
+  db-blog:
+  s3-data:
+  s3-config:
+  grafana-data:
+  prometheus-data:
